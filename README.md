@@ -23,8 +23,28 @@ O arquivo publicado tem **só nicks e porcentagens**. Nenhum valor em dinheiro s
 Para parar a corrente: crie a variável `TOP_PARAR=1` em Settings > Secrets and variables > Actions > Variables, ou
 desative o workflow. Para recomeçar, apague a variável e rode o workflow uma vez à mão (Actions > Run workflow).
 
-Vale a data do pagamento. Pedido estornado, contestado ou cancelado deixa de contar na próxima rodada. Na virada do mês
-o ranking zera.
+Vale a data do pagamento. Pedido estornado, contestado ou cancelado deixa de contar na próxima rodada.
+
+## Mesma pessoa com dois nicks
+
+Quem troca o nick da conta original (ou compra com outro nome) aparece **uma vez só**: os nicks que usaram o mesmo
+**e-mail** ou o mesmo **CPF** somam juntos e aparecem com o nick que **mais gastou**. Assim ninguém ocupa duas posições
+no pódio.
+
+- O e-mail vem na lista de pedidos. O CPF só vem no detalhe de cada pedido, então o script consulta um pedido de cada
+  um dos 40 maiores nicks por rodada (a API aceita 120 leituras por minuto).
+- CPF e e-mail ficam **só na memória** durante a rodada: não vão para arquivo, para o `top.json` nem para o log (o
+  repositório é público). No log aparece só a contagem (`CPF: 40 pedidos consultados, 38 com CPF, 0 falhas`).
+- Irmãos que pagam com o CPF dos pais viram um só. Para separar, use `separar` no `config.json`. Para juntar dois nicks
+  à mão, use `juntar` (`"NickQueAparece": ["OutroNick"]`).
+
+## Virada do mês
+
+- A contagem fecha à meia-noite, no fuso de Brasília (vale a data do pagamento: 23:59 conta, 00:00 já é o mês novo).
+- Na primeira rodada 15 minutos depois da virada, o script grava o resultado fechado em `resultado-AAAA-MM.json`
+  (top 10, ao lado do `top.json`). Ele **não muda mais**: é por ele que se confere quem ganhou.
+- Por 7 dias (`vencedores_dias` no `config.json`) o `top.json` leva o campo `vencedores` com o pódio do mês que acabou,
+  e a página mostra "Vencedores de <mês>" em cima do ranking novo.
 
 ```json
 {
@@ -49,13 +69,20 @@ O agendamento precisa de uma chave de API da loja **só com a permissão de leit
 
 A chave nunca entra no código. Sem ela o script avisa e não publica nada.
 
-## Tirar uma conta do ranking
-
-Contas de teste ou da equipe: ponha o nick em `config.json`.
+## config.json
 
 ```json
-{ "excluir": ["NickDeTeste"] }
+{
+  "excluir": ["NickDeTeste"],
+  "juntar": {"NickQueAparece": ["OutroNick"]},
+  "separar": [["Irmao1", "Irmao2"]],
+  "vencedores_dias": 7
+}
 ```
+
+- `excluir`: contas de teste ou da equipe saem do ranking.
+- `juntar` / `separar`: correções à mão da junção por e-mail e CPF.
+- `vencedores_dias`: por quantos dias o pódio do mês que acabou aparece.
 
 ## Testar
 

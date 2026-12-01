@@ -1,58 +1,29 @@
 {
- "mes": "2026-11",
- "mes_nome": "novembro",
- "resultado_em": "2026-12-01T00:00:00-03:00",
- "mudou_em": "2026-11-30T21:12:20-03:00",
- "top": [
-  {
-   "pos": 1,
-   "nick": "am4ymon",
-   "pct": 100
-  },
-  {
-   "pos": 2,
-   "nick": "FilipinhuU",
-   "pct": 88
-  },
-  {
-   "pos": 3,
-   "nick": "LIONS",
-   "pct": 85
-  },
-  {
-   "pos": 4,
-   "nick": "Xiltiz_TT",
-   "pct": 34
-  },
-  {
-   "pos": 5,
-   "nick": "DELUX",
-   "pct": 78
-  },
-  {
-   "pos": 6,
-   "nick": "UchihaHero",
-   "pct": 75
-  },
-  {
-   "pos": 7,
-   "nick": "LEGEND_DX",
-   "pct": 99
-  },
-  {
-   "pos": 8,
-   "nick": "Furfight",
-   "pct": 81
-  },
-  {
-   "pos": 9,
-   "nick": "GabriiellGomes",
-   "pct": 97
-  },
-  {
-   "pos": 10,
-   "nick": "gallegoo",
-   "pct": 77
-  }
- ]
+ "mes": "2026-12",
+ "mes_nome": "dezembro",
+ "resultado_em": "2027-01-01T00:00:00-03:00",
+ "mudou_em": "2026-12-01T00:04:08-03:00",
+ "top": [],
+ "vencedores": {
+  "mes": "2026-11",
+  "mes_nome": "novembro",
+  "mostrar_ate": "2026-12-08T00:00:00-03:00",
+  "top": [
+   {
+    "pos": 1,
+    "nick": "am4ymon",
+    "pct": 100
+   },
+   {
+    "pos": 2,
+    "nick": "FilipinhuU",
+    "pct": 88
+   },
+   {
+    "pos": 3,
+    "nick": "LIONS",
+    "pct": 85
+   }
+  ]
+ }
 }

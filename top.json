@@ -2,20 +2,25 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-01T17:17:47-03:00",
+ "mudou_em": "2026-12-01T21:02:23-03:00",
  "top": [
   {
    "pos": 1,
-   "nick": "Garbo009",
+   "nick": "GabriiellGomes",
    "pct": 100
   },
   {
    "pos": 2,
+   "nick": "Garbo009",
+   "pct": 89
+  },
+  {
+   "pos": 3,
    "nick": "LoboVrau",
    "pct": 52
   },
   {
-   "pos": 3,
+   "pos": 4,
    "nick": "Leozii1n",
    "pct": 38
   }

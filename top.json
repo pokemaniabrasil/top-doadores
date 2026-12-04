@@ -2,7 +2,7 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-03T19:31:45-03:00",
+ "mudou_em": "2026-12-04T18:43:28-03:00",
  "top": [
   {
    "pos": 1,
@@ -26,32 +26,32 @@
   },
   {
    "pos": 5,
-   "nick": "LoboVrau",
+   "nick": "Fehyer",
    "pct": 52
   },
   {
    "pos": 6,
+   "nick": "LoboVrau",
+   "pct": 99
+  },
+  {
+   "pos": 7,
    "nick": "DaitoStaz",
    "pct": 68
   },
   {
-   "pos": 7,
-   "nick": "Champoski",
+   "pos": 8,
+   "nick": "4prolucky",
    "pct": 55
   },
   {
-   "pos": 8,
-   "nick": "Leozii1n",
-   "pct": 99
-  },
-  {
    "pos": 9,
-   "nick": "Paulo_Rezzende",
+   "nick": "Champoski",
    "pct": 99
   },
   {
    "pos": 10,
-   "nick": "XxXGodRafael",
+   "nick": "Leozii1n",
    "pct": 99
   }
  ],

@@ -2,7 +2,7 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-06T14:16:05-03:00",
+ "mudou_em": "2026-12-06T14:21:30-03:00",
  "top": [
   {
    "pos": 1,
@@ -21,38 +21,38 @@
   },
   {
    "pos": 4,
-   "nick": "Garbo009",
-   "pct": 76
+   "nick": "Wunsche20",
+   "pct": 85
   },
   {
    "pos": 5,
+   "nick": "Garbo009",
+   "pct": 89
+  },
+  {
+   "pos": 6,
    "nick": "Fehyer",
    "pct": 82
   },
   {
-   "pos": 6,
+   "pos": 7,
    "nick": "LoboVrau",
    "pct": 63
   },
   {
-   "pos": 7,
+   "pos": 8,
    "nick": "zBelga",
    "pct": 99
   },
   {
-   "pos": 8,
+   "pos": 9,
    "nick": "4prolucky",
    "pct": 76
   },
   {
-   "pos": 9,
+   "pos": 10,
    "nick": "DaitoStaz",
    "pct": 89
-  },
-  {
-   "pos": 10,
-   "nick": "MrKevex",
-   "pct": 72
   }
  ],
  "vencedores": {

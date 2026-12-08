@@ -2,7 +2,7 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-08T00:01:15-03:00",
+ "mudou_em": "2026-12-08T17:44:54-03:00",
  "top": [
   {
    "pos": 1,
@@ -41,18 +41,18 @@
   },
   {
    "pos": 8,
+   "nick": "EnzioBagas",
+   "pct": 99
+  },
+  {
+   "pos": 9,
    "nick": "Jeppyjelly",
    "pct": 93
   },
   {
-   "pos": 9,
+   "pos": 10,
    "nick": "Blackouttx",
    "pct": 66
-  },
-  {
-   "pos": 10,
-   "nick": "LoboVrau",
-   "pct": 99
   }
  ]
 }

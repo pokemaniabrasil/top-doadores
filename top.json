@@ -2,7 +2,7 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-13T19:13:18-03:00",
+ "mudou_em": "2026-12-14T22:48:32-03:00",
  "top": [
   {
    "pos": 1,
@@ -46,13 +46,13 @@
   },
   {
    "pos": 9,
-   "nick": "arroxmg",
-   "pct": 89
+   "nick": "bimbadissima",
+   "pct": 95
   },
   {
    "pos": 10,
-   "nick": "EnzioBagas",
-   "pct": 99
+   "nick": "arroxmg",
+   "pct": 93
   }
  ]
 }

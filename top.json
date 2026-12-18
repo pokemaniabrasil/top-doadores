@@ -2,7 +2,7 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-18T19:39:17-03:00",
+ "mudou_em": "2026-12-18T19:56:18-03:00",
  "top": [
   {
    "pos": 1,
@@ -46,13 +46,13 @@
   },
   {
    "pos": 9,
-   "nick": "Fehyer",
-   "pct": 86
+   "nick": "DENN1",
+   "pct": 97
   },
   {
    "pos": 10,
-   "nick": "DENN1",
-   "pct": 98
+   "nick": "Fehyer",
+   "pct": 88
   }
  ]
 }

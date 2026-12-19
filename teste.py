@@ -19,13 +19,10 @@ import gerar
 INICIO, FIM = gerar.mes_de(datetime.datetime.now(gerar.FUSO))
 AGORA = INICIO + datetime.timedelta(days=15, hours=12)
 IDS = itertools.count(1)
-DOCS = {}  # internal_id -> CPF, só o detalhe do pedido entrega
 
 
-def pedido(nick, valor, quando, status='APPROVED', email=None, cpf=None):
+def pedido(nick, valor, quando, status='APPROVED', email=None):
     pid = 'p%d' % next(IDS)
-    if cpf:
-        DOCS[pid] = cpf
     return {'internal_id': pid, 'client_identifier': nick, 'price': valor, 'status': status, 'client_email': email,
             'paid_at': quando.astimezone(datetime.timezone.utc).isoformat().replace('+00:00', 'Z'), 'created_at': quando.isoformat()}
 
@@ -38,19 +35,15 @@ PEDIDOS = (
        pedido('Estornado', 9999, MEIO, 'CHARGEDBACK'),                         # não aprovado: fora
        pedido('', 50, MEIO), pedido('Zerado', 0, MEIO)]
 )
-LISTAS, DETALHES = [], []
+LISTAS, OUTRAS = [], []
 
 
 class Falsa(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         url = urllib.parse.urlparse(self.path)
-        if url.path.startswith('/app/order/'):
-            pid = urllib.parse.unquote(url.path.rsplit('/', 1)[1])
-            DETALHES.append((self.headers.get('Authorization'), pid))
-            p = next((x for x in PEDIDOS if x['internal_id'] == pid), None)
-            if p is None:
-                return self.responder(404, {'errors': [{'message': 'not found'}]})
-            return self.responder(200, dict(p, client_document=DOCS.get(pid)))  # o detalhe não vem embrulhado
+        if url.path != '/app/order':
+            OUTRAS.append(url.path)
+            return self.responder(404, {})
         q = urllib.parse.parse_qs(url.query, keep_blank_values=True)
         LISTAS.append((self.headers.get('Authorization'), q))
         ini = int(q['page_cursor'][0] or 0)
@@ -76,40 +69,17 @@ def rodar(env, saida, agora):
     return r.stdout + r.stderr
 
 
-def teste_mesma_pessoa():
-    """Nicks da mesma pessoa (e-mail ou CPF iguais) viram um só, com o nick que mais gastou."""
+def teste_nicks_separados():
+    """Cada nick conta sozinho, mesmo com o e-mail e o nome de quem pagou iguais (igual à CentralCart)."""
     t = INICIO + datetime.timedelta(days=3)
     lista = [
-        pedido('am4ymon', 300, t + datetime.timedelta(days=2), email='Dono@Mail.com'),  # nick novo, gastou mais
-        pedido('NickVelho', 200, t, email='dono@mail.com '),                           # nick antigo, mesmo e-mail
-        pedido('Segundo', 450, t, email='seg@mail.com'),
-        pedido('Terceiro', 100, t, email='ter@mail.com'),
+        pedido('Amigo1', 300, t, email='a@x.com'),
+        pedido('Amigo2', 100, t, email='a@x.com'),  # o Amigo1 comprou para o Amigo2
+        pedido('Amigo2', 250, t, email='b@x.com'),
+        pedido('Lider', 400, t, email='c@x.com'),
     ]
     rank = gerar.ranking(lista, INICIO, FIM)
-    assert rank[0] == ('am4ymon', 500) and 'NickVelho' not in [n for n, _ in rank], rank
-    # pelo CPF: e-mails diferentes, CPF igual (com e sem máscara)
-    lista = [
-        pedido('NovoNick', 100, t + datetime.timedelta(days=1), email='a@x.com', cpf='123.456.789-09'),
-        pedido('VelhoNick', 300, t, email='b@x.com', cpf='12345678909'),
-        pedido('Outro', 350, t, email='c@x.com', cpf='98765432100'),
-    ]
-    doc = lambda pid: gerar.so_digitos(DOCS.get(pid))
-    rank = gerar.ranking(lista, INICIO, FIM, documento=doc)
-    assert rank == [('VelhoNick', 400), ('Outro', 350)], rank  # aparece o nick que mais gastou
-    assert len(gerar.ranking(lista, INICIO, FIM)) == 3  # sem consultar o CPF, ficam separados
-    # irmãos que pagam com o CPF dos pais: "separar" mantém os dois
-    rank = gerar.ranking(lista, INICIO, FIM, documento=doc, separar=[['novonick', 'VELHONICK']])
-    assert len(rank) == 3, rank
-    # junção à mão
-    rank = gerar.ranking(lista, INICIO, FIM, juntar={'Outro': ['NovoNick']})
-    assert rank[0] == ('Outro', 450), rank
-    # CPF inválido ou vazio não junta ninguém
-    assert gerar.so_digitos('000.000.000-00') is None and gerar.so_digitos(None) is None and gerar.so_digitos('123') is None
-    # "separar" vale também quando a ligação é indireta (A-B pelo e-mail, B-C pelo CPF)
-    lista = [pedido('A', 10, t, email='m@x.com'), pedido('B', 20, t, email='m@x.com', cpf='11122233344'),
-             pedido('C', 30, t, email='z@x.com', cpf='11122233344')]
-    assert len(gerar.ranking(lista, INICIO, FIM, documento=doc, separar=[['A', 'C']])) == 2
-    assert len(gerar.ranking(lista, INICIO, FIM, documento=doc)) == 1
+    assert rank == [('Lider', 400), ('Amigo2', 350), ('Amigo1', 300)], rank
 
 
 def teste_virada(env, pasta):
@@ -120,10 +90,10 @@ def teste_virada(env, pasta):
     guardados = PEDIDOS
     meio = ant_ini + datetime.timedelta(days=10)
     PEDIDOS = [
-        pedido('Campeao', 900, meio, email='c@x.com'),
-        pedido('CampeaoVelho', 200, meio, email='c@x.com'),   # mesma pessoa: não pode aparecer duas vezes no pódio
+        pedido('Campeao', 1100, meio, email='c@x.com'),
+        pedido('CampeaoDois', 200, meio, email='c@x.com'),    # mesmo e-mail, outro nick: conta separado
         pedido('Vice', 800, meio, email='v@x.com'),
-        pedido('Bronze', 700, meio, email='b@x.com', cpf='55566677788'),
+        pedido('Bronze', 700, meio, email='b@x.com'),
         pedido('Quarto', 100, meio, email='q@x.com'),
         pedido('UltimoMinuto', 1000, FIM - datetime.timedelta(seconds=30)),  # 23:59:30: conta no mês que acabou
         pedido('Madrugada', 5000, FIM + datetime.timedelta(seconds=30)),     # 00:00:30: já é o mês novo
@@ -142,7 +112,7 @@ def teste_virada(env, pasta):
 
     out += rodar(env, saida, FIM + datetime.timedelta(minutes=20))
     r = json.load(open(arq, encoding='utf-8'))
-    assert [t['nick'] for t in r['top']] == ['Campeao', 'UltimoMinuto', 'Vice', 'Bronze', 'Quarto'], r['top']
+    assert [t['nick'] for t in r['top']] == ['Campeao', 'UltimoMinuto', 'Vice', 'Bronze', 'CampeaoDois', 'Quarto'], r['top']
     assert 'fechado_em' in r and 'resultado fechado' in out
     # o resultado fechado não muda mais, nem com compra nova "do mês passado" aparecendo depois
     PEDIDOS = PEDIDOS + [pedido('Atrasado', 99999, FIM - datetime.timedelta(hours=1))]
@@ -155,9 +125,9 @@ def teste_virada(env, pasta):
     rodar(env, saida, FIM + datetime.timedelta(days=7, minutes=1))
     assert 'vencedores' not in json.load(open(saida, encoding='utf-8'))
 
-    # nada de CPF, e-mail ou valor no log nem nos arquivos publicados
+    # nada de e-mail ou valor no log nem nos arquivos publicados
     textos = out + open(saida, encoding='utf-8').read() + open(arq, encoding='utf-8').read()
-    for proibido in ('@', '55566677788', '900', '99999', 'price', 'email'):
+    for proibido in ('@', '1100', '99999', 'price', 'email'):
         assert proibido not in textos, proibido
     PEDIDOS = guardados
 
@@ -192,9 +162,7 @@ def main():
     assert d['mes'] == INICIO.strftime('%Y-%m') and d['resultado_em'] == FIM.isoformat()
     # a chave vai no cabeçalho e o filtro pede só aprovados; paginou até o fim
     assert all(a == 'Bearer chave-de-teste' and q['status'] == ['APPROVED'] for a, q in LISTAS) and len(LISTAS) == 3, len(LISTAS)
-    # o CPF é buscado no detalhe, um pedido por nick, só dos maiores nicks
-    assert DETALHES and all(a == 'Bearer chave-de-teste' for a, _ in DETALHES)
-    assert len(DETALHES) <= gerar.NICKS_COM_CPF and len({p for _, p in DETALHES}) == len(DETALHES), DETALHES
+    assert not OUTRAS, OUTRAS  # só lê a lista de pedidos
     # rodar de novo sem mudança não regrava (o agendamento só publica quando o ranking muda)
     antes = os.path.getmtime(saida)
     out = rodar(env, saida, AGORA + datetime.timedelta(minutes=5))
@@ -209,7 +177,7 @@ def main():
     env2.pop('CENTRALCART_API_KEY')
     r = subprocess.run([sys.executable, os.path.join(aqui, 'gerar.py'), os.path.join(pasta, 'x.json')], env=env2, capture_output=True, text=True, encoding='utf-8')
     assert r.returncode == 0 and 'sem CENTRALCART_API_KEY' in r.stdout and not os.path.exists(os.path.join(pasta, 'x.json'))
-    teste_mesma_pessoa()
+    teste_nicks_separados()
     teste_virada(env, pasta)
     print('OK')
 

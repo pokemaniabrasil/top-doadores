@@ -25,18 +25,11 @@ desative o workflow. Para recomeçar, apague a variável e rode o workflow uma v
 
 Vale a data do pagamento. Pedido estornado, contestado ou cancelado deixa de contar na próxima rodada.
 
-## Mesma pessoa com dois nicks
+## Cada nick conta sozinho
 
-Quem troca o nick da conta original (ou compra com outro nome) aparece **uma vez só**: os nicks que usaram o mesmo
-**e-mail** ou o mesmo **CPF** somam juntos e aparecem com o nick que **mais gastou**. Assim ninguém ocupa duas posições
-no pódio.
-
-- O e-mail vem na lista de pedidos. O CPF só vem no detalhe de cada pedido, então o script consulta um pedido de cada
-  um dos 40 maiores nicks por rodada (a API aceita 120 leituras por minuto).
-- CPF e e-mail ficam **só na memória** durante a rodada: não vão para arquivo, para o `top.json` nem para o log (o
-  repositório é público). No log aparece só a contagem (`CPF: 40 pedidos consultados, 38 com CPF, 0 falhas`).
-- Irmãos que pagam com o CPF dos pais viram um só. Para separar, use `separar` no `config.json`. Para juntar dois nicks
-  à mão, use `juntar` (`"NickQueAparece": ["OutroNick"]`).
+O ranking é o mesmo da CentralCart (lista de clientes e widget "Doadores do mês"): soma os pedidos de cada nick e mais
+nada. De 2026-11-30 a 2026-12-19 os nicks com o mesmo e-mail ou CPF somavam juntos, mas um jogador comprando para outro
+fazia os dois virarem um só e passarem quem tinha doado mais.
 
 ## Virada do mês
 
@@ -74,14 +67,11 @@ A chave nunca entra no código. Sem ela o script avisa e não publica nada.
 ```json
 {
   "excluir": ["NickDeTeste"],
-  "juntar": {"NickQueAparece": ["OutroNick"]},
-  "separar": [["Irmao1", "Irmao2"]],
   "vencedores_dias": 7
 }
 ```
 
 - `excluir`: contas de teste ou da equipe saem do ranking.
-- `juntar` / `separar`: correções à mão da junção por e-mail e CPF.
 - `vencedores_dias`: por quantos dias o pódio do mês que acabou aparece.
 
 ## Testar

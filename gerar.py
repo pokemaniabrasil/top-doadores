@@ -7,9 +7,8 @@ memória deste script e vira "quantos por cento do caminho até a posição de c
 
 A chave precisa só da permissão de leitura de pedidos. Sem a chave o script avisa e sai sem erro (não publica nada).
 
-Mesma pessoa com mais de um nick (trocou o nick da conta original, comprou com outro nome): os nicks que usaram o mesmo
-e-mail ou o mesmo CPF viram um jogador só, que aparece com o nick que mais gastou. CPF e e-mail ficam só na memória
-desta rodada: nunca vão para arquivo, para o log (o repositório é público) nem para o top.json.
+Cada nick conta só os pedidos feitos nele, igual à lista de clientes e ao widget "Doadores do mês" da CentralCart. Não
+junta nicks por e-mail, CPF ou nome: um jogador comprando para outro fazia dois virarem um (2026-12-19).
 
 Virada do mês: a contagem fecha à meia-noite (vale a data do pagamento). Nos primeiros dias do mês novo (config
 "vencedores_dias") o top.json leva também o pódio do mês que acabou, e o resultado fechado fica em
@@ -18,7 +17,6 @@ resultado-AAAA-MM.json, ao lado do top.json, gravado uma vez e nunca mais mudado
 import datetime
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.parse
@@ -33,9 +31,6 @@ QUANTOS = 10
 # sem um User-Agent próprio a CentralCart (Cloudflare) recusa com o erro 1010, que barra o padrão do Python
 AGENTE = 'top-doadores/1.0 (+https://github.com/pokemaniabrasil/top-doadores)'
 MAX_PAGINAS = 500  # 100 mil pedidos no mês: trava de segurança contra laço infinito
-# O CPF só vem no detalhe de cada pedido (uma chamada por pedido; a API aceita 120 leituras por minuto em cada rota).
-# Consulta um pedido de cada um dos maiores nicks: é onde uma conta repetida mudaria o ranking.
-NICKS_COM_CPF = 40
 VENCEDORES_DIAS = 7  # padrão; o config.json pode trocar ("vencedores_dias")
 FECHAR_DEPOIS = datetime.timedelta(minutes=15)  # folga depois da meia-noite antes de gravar o resultado fechado
 
@@ -79,53 +74,8 @@ def pedidos(chave, de, ate):
     raise SystemExit('pedidos demais: passou de %d páginas' % MAX_PAGINAS)
 
 
-def so_digitos(doc):
-    """CPF (ou CNPJ) só com os dígitos; None se não parece um documento de verdade."""
-    d = re.sub(r'\D', '', str(doc or ''))
-    if len(d) not in (11, 14) or len(set(d)) == 1:
-        return None
-    return d
-
-
-class Documentos:
-    """Busca o CPF de pedidos pelo detalhe, guardando só nesta rodada. Para de buscar se a API pedir calma (429)."""
-
-    def __init__(self, chave):
-        self.chave = chave
-        self.cache = {}
-        self.consultados = self.com_doc = self.falhas = 0
-        self.parado = False
-
-    def __call__(self, pedido_id):
-        if pedido_id in self.cache:
-            return self.cache[pedido_id]
-        if self.parado:
-            return None
-        doc = None
-        try:
-            d = _get(self.chave, '/app/order/' + urllib.parse.quote(str(pedido_id), safe=''))
-            if isinstance(d.get('data'), dict):
-                d = d['data']
-            doc = so_digitos(d.get('client_document'))
-            self.consultados += 1
-            self.com_doc += doc is not None
-        except urllib.error.HTTPError as e:
-            # só o código vai para o log: o corpo do erro pode trazer dado do pedido
-            self.falhas += 1
-            if e.code == 429:
-                self.parado = True
-        except (urllib.error.URLError, TimeoutError, ValueError):
-            self.falhas += 1
-        self.cache[pedido_id] = doc
-        return doc
-
-    def resumo(self):
-        return 'CPF: %d pedidos consultados, %d com CPF, %d falhas%s' % (
-            self.consultados, self.com_doc, self.falhas, ' (limite da API: parou de consultar)' if self.parado else '')
-
-
-def nicks_do_mes(lista, inicio, fim, excluir=()):
-    """Pedidos aprovados pagos dentro do mês -> {nick minúsculo: dados}. E-mail fica só aqui, na memória."""
+def ranking(lista, inicio, fim, excluir=()):
+    """lista de pedidos -> [(nick, total)] do maior para o menor, só do que foi pago dentro do mês."""
     excluir = {n.strip().lower() for n in excluir}
     nicks = {}
     for p in lista:
@@ -143,90 +93,13 @@ def nicks_do_mes(lista, inicio, fim, excluir=()):
             continue
         if valor <= 0:
             continue
-        k = nick.lower()
-        n = nicks.setdefault(k, {'nome': nick, 'total': 0.0, 'quando': None, 'emails': set(), 'pedido': None})
+        n = nicks.setdefault(nick.lower(), {'nome': nick, 'total': 0.0, 'quando': None})
         n['total'] += valor
-        email = str(p.get('client_email') or '').strip().lower()
-        if '@' in email:
-            n['emails'].add(email)
         marca = quando or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
         if n['quando'] is None or marca > n['quando']:
             n['quando'] = marca
             n['nome'] = nick  # grafia do pedido mais recente
-            n['pedido'] = p.get('internal_id') or p.get('id')
-    return nicks
-
-
-def agrupar(nicks, docs=None, juntar=None, separar=()):
-    """Une os nicks da mesma pessoa: mesmo e-mail, mesmo CPF (docs: {nick: cpf}) ou a lista manual "juntar".
-    "separar" (listas de nicks) impede que dois nicks da mesma lista caiam no mesmo grupo (ex.: irmãos que pagam com o
-    CPF dos pais). Devolve {raiz: [nicks]}."""
-    pai = {k: k for k in nicks}
-
-    def raiz(k):
-        while pai[k] != k:
-            pai[k] = pai[pai[k]]
-            k = pai[k]
-        return k
-
-    membros = {k: {k} for k in nicks}
-    proibido = set()
-    for lista in separar or ():
-        ks = [str(n).strip().lower() for n in lista]
-        proibido.update((a, b) for a in ks for b in ks if a != b)
-
-    def unir(a, b):
-        ra, rb = raiz(a), raiz(b)
-        if ra == rb:
-            return
-        if any((x, y) in proibido for x in membros[ra] for y in membros[rb]):
-            return
-        pai[rb] = ra
-        membros[ra] |= membros.pop(rb)
-
-    for novo, antigos in (juntar or {}).items():
-        a = str(novo).strip().lower()
-        for antigo in antigos if isinstance(antigos, list) else [antigos]:
-            b = str(antigo).strip().lower()
-            if a in nicks and b in nicks:
-                unir(a, b)
-    por_chave = {}
-    for k in sorted(nicks):  # ordem fixa: o resultado não depende da ordem dos pedidos
-        chaves = ['e:' + e for e in sorted(nicks[k]['emails'])]
-        if docs and docs.get(k):
-            chaves.append('d:' + docs[k])
-        for c in chaves:
-            if c in por_chave:
-                unir(por_chave[c], k)
-            else:
-                por_chave[c] = k
-    grupos = {}
-    for k in nicks:
-        grupos.setdefault(raiz(k), []).append(k)
-    return grupos
-
-
-def ordenar(nicks, grupos):
-    """Grupos -> [(nick, total)] do maior para o menor. O grupo aparece com o nick que mais gastou."""
-    rank = []
-    for ks in grupos.values():
-        total = sum(nicks[k]['total'] for k in ks)
-        maior = max(ks, key=lambda k: (nicks[k]['total'], nicks[k]['quando']))
-        rank.append((nicks[maior]['nome'], total))
-    return sorted(rank, key=lambda x: (-x[1], x[0].lower()))
-
-
-def ranking(lista, inicio, fim, excluir=(), documento=None, juntar=None, separar=()):
-    """lista de pedidos -> [(nick, total)] do maior para o menor, só do que foi pago dentro do mês, com os nicks da
-    mesma pessoa juntos. documento(pedido_id) -> CPF ou None; sem ele, junta só por e-mail e pela lista manual."""
-    nicks = nicks_do_mes(lista, inicio, fim, excluir)
-    docs = {}
-    if documento is not None:
-        maiores = sorted(nicks, key=lambda k: -nicks[k]['total'])[:NICKS_COM_CPF]
-        for k in maiores:
-            if nicks[k]['pedido']:
-                docs[k] = documento(nicks[k]['pedido'])
-    return ordenar(nicks, agrupar(nicks, docs, juntar, separar))
+    return sorted(((n['nome'], n['total']) for n in nicks.values()), key=lambda x: (-x[1], x[0].lower()))
 
 
 def publico(rank, agora, inicio, fim):
@@ -278,7 +151,7 @@ def main():
         print('sem CENTRALCART_API_KEY: nada foi gerado')
         return 0
     cfg = config()
-    regras = dict(excluir=cfg.get('excluir', []), juntar=cfg.get('juntar', {}), separar=cfg.get('separar', []))
+    excluir = cfg.get('excluir', [])
     agora = datetime.datetime.now(FUSO)
     if os.environ.get('TOP_AGORA'):  # só para o teste.py simular a virada do mês
         agora = datetime.datetime.fromisoformat(os.environ['TOP_AGORA']).astimezone(FUSO)
@@ -294,16 +167,15 @@ def main():
     # criado no fim do mês anterior e pago neste.
     de = ((ant_inicio if precisa_anterior else inicio) - datetime.timedelta(days=4)).strftime('%Y-%m-%d')
     ate = (agora + datetime.timedelta(days=1)).strftime('%Y-%m-%d')
-    documento = Documentos(chave)
     try:
         lista = list(pedidos(chave, de, ate))
     except urllib.error.HTTPError as e:
         print('a CentralCart respondeu %s: %s' % (e.code, e.read()[:200].decode('utf-8', 'replace')))
         return 1
-    novo = publico(ranking(lista, inicio, fim, documento=documento, **regras), agora, inicio, fim)
+    novo = publico(ranking(lista, inicio, fim, excluir), agora, inicio, fim)
 
     if precisa_anterior:
-        resultado = publico(ranking(lista, ant_inicio, ant_fim, documento=documento, **regras), agora, ant_inicio, ant_fim)
+        resultado = publico(ranking(lista, ant_inicio, ant_fim, excluir), agora, ant_inicio, ant_fim)
         if agora >= ant_fim + FECHAR_DEPOIS:
             resultado['fechado_em'] = resultado.pop('mudou_em')
             gravar_json(caminho_resultado, resultado)
@@ -315,7 +187,6 @@ def main():
             'mostrar_ate': mostrar_ate.isoformat(),
             'top': resultado['top'][:3],
         }
-    print(documento.resumo())
 
     velho = ler_json(saida) or {}
     if all(velho.get(c) == novo.get(c) for c in ('mes', 'top', 'vencedores')):

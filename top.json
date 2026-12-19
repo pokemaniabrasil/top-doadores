@@ -2,7 +2,7 @@
  "mes": "2026-12",
  "mes_nome": "dezembro",
  "resultado_em": "2027-01-01T00:00:00-03:00",
- "mudou_em": "2026-12-19T04:03:30-03:00",
+ "mudou_em": "2026-12-19T17:18:29-03:00",
  "top": [
   {
    "pos": 1,
@@ -31,28 +31,28 @@
   },
   {
    "pos": 6,
-   "nick": "guif08",
-   "pct": 54
+   "nick": "zBelga",
+   "pct": 75
   },
   {
    "pos": 7,
+   "nick": "guif08",
+   "pct": 71
+  },
+  {
+   "pos": 8,
    "nick": "Furfight",
    "pct": 94
   },
   {
-   "pos": 8,
+   "pos": 9,
    "nick": "HakayHeastblast",
    "pct": 85
   },
   {
-   "pos": 9,
+   "pos": 10,
    "nick": "flfaveri",
    "pct": 94
-  },
-  {
-   "pos": 10,
-   "nick": "Fehyer",
-   "pct": 86
   }
  ]
 }

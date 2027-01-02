@@ -2,7 +2,7 @@
  "mes": "2027-01",
  "mes_nome": "janeiro",
  "resultado_em": "2027-02-01T00:00:00-03:00",
- "mudou_em": "2027-01-01T21:31:26-03:00",
+ "mudou_em": "2027-01-01T23:16:15-03:00",
  "top": [
   {
    "pos": 1,
@@ -26,33 +26,33 @@
   },
   {
    "pos": 5,
-   "nick": "Lacost",
+   "nick": "CHucrezz",
    "pct": 95
   },
   {
    "pos": 6,
-   "nick": "saponara",
+   "nick": "Lacost",
    "pct": 99
   },
   {
    "pos": 7,
+   "nick": "saponara",
+   "pct": 99
+  },
+  {
+   "pos": 8,
    "nick": "cumpadi",
    "pct": 49
   },
   {
-   "pos": 8,
+   "pos": 9,
    "nick": "FilipinhuU",
    "pct": 78
   },
   {
-   "pos": 9,
+   "pos": 10,
    "nick": "Gui_Aragorn",
    "pct": 89
-  },
-  {
-   "pos": 10,
-   "nick": "TrinityDan",
-   "pct": 99
   }
  ],
  "vencedores": {

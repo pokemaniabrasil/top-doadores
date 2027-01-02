@@ -2,7 +2,7 @@
  "mes": "2027-01",
  "mes_nome": "janeiro",
  "resultado_em": "2027-02-01T00:00:00-03:00",
- "mudou_em": "2027-01-01T23:21:27-03:00",
+ "mudou_em": "2027-01-02T01:36:16-03:00",
  "top": [
   {
    "pos": 1,
@@ -41,18 +41,18 @@
   },
   {
    "pos": 8,
-   "nick": "cumpadi",
-   "pct": 49
+   "nick": "GT_10",
+   "pct": 93
   },
   {
    "pos": 9,
-   "nick": "FilipinhuU",
-   "pct": 78
+   "nick": "cumpadi",
+   "pct": 53
   },
   {
    "pos": 10,
-   "nick": "Gui_Aragorn",
-   "pct": 89
+   "nick": "FilipinhuU",
+   "pct": 78
   }
  ],
  "vencedores": {
